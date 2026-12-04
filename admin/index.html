@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Poster Studio · Datapath Admin</title>
+  <link rel="icon" href="/favicon.png" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body class="admin">
+  <!-- Sign in -->
+  <section class="gate" id="gate" hidden>
+    <form class="gate__card" id="login">
+      <img class="gate__logo" src="/.netlify/images?url=/img/logo.png&w=360&fm=webp" width="180" height="54" alt="Datapath Research Consultancy" />
+      <p class="eyebrow-sm">Admin</p>
+      <h1>Poster Studio</h1>
+      <p class="gate__lead">Sign in to create on-brand posters with AI.</p>
+      <label class="field"><span>Admin password</span><input type="password" name="password" autocomplete="current-password" required /></label>
+      <p class="gate__error" id="loginError" role="alert"></p>
+      <button class="btn btn--accent btn--block" type="submit">Sign in</button>
+      <a class="gate__back" href="/">← Back to the website</a>
+    </form>
+  </section>
+
+  <!-- App -->
+  <div class="app" id="app" hidden>
+    <header class="bar">
+      <a class="bar__brand" href="/" title="View website"><img src="/.netlify/images?url=/img/logo.png&w=320&fm=webp" width="132" height="40" alt="Datapath" /></a>
+      <div class="bar__title"><span>Admin</span><strong>AI Poster Studio</strong></div>
+      <div class="bar__models" id="models"></div>
+      <button class="bar__out" id="logout" type="button">Sign out</button>
+    </header>
+
+    <main class="studio">
+      <!-- Controls -->
+      <form class="panel" id="brief">
+        <div class="panel__head">
+          <h2>Brief</h2>
+          <p>Describe what the poster is for. The creative director writes the copy and layout, then the image model renders it with the Datapath logo.</p>
+        </div>
+
+        <label class="field"><span>What is the poster for? <em>*</em></span>
+          <textarea name="brief" id="briefText" rows="5" required minlength="8" placeholder="e.g. A 3-day SPSS & Stata data analysis bootcamp for postgraduate students in Nairobi, 12–14 March, KSh 9,500, register on WhatsApp."></textarea>
+        </label>
+
+        <div class="chips" id="ideas" aria-label="Quick ideas"></div>
+
+        <details class="more" open>
+          <summary>Exact wording &amp; audience</summary>
+          <label class="field"><span>Text that must appear exactly <small>(optional, one item per line)</small></span>
+            <textarea name="exactText" rows="3" placeholder="Headline, dates, venue, price, phone…"></textarea>
+          </label>
+          <label class="field"><span>Audience <small>(optional)</small></span>
+            <input name="audience" placeholder="e.g. NGO M&amp;E officers, county governments" />
+          </label>
+        </details>
+
+        <fieldset class="group">
+          <legend>Format</legend>
+          <div class="seg" id="formats"></div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Style</legend>
+          <div class="styles" id="styles"></div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Reference images <small>(optional, up to 3: photos, previous posters, event venue)</small></legend>
+          <label class="drop" id="drop">
+            <input type="file" id="refInput" accept="image/png,image/jpeg,image/webp" multiple />
+            <span>Drop images here or <u>browse</u></span>
+          </label>
+          <div class="refs" id="refs"></div>
+        </fieldset>
+
+        <div class="row2">
+          <label class="field"><span>Quality</span><select name="quality" id="quality"></select></label>
+          <label class="field"><span>Variations</span>
+            <select name="variations"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" name="useLogo" checked /> Include the Datapath logo</label>
+
+        <button class="btn btn--accent btn--lg btn--block" id="go" type="submit">Generate poster</button>
+      </form>
+
+      <!-- Output -->
+      <section class="stage">
+        <div class="progress" id="progress" hidden>
+          <ol class="steps">
+            <li data-step="directing"><b>1</b> Concept &amp; copy</li>
+            <li data-step="rendering"><b>2</b> Rendering</li>
+            <li data-step="done"><b>3</b> Saved</li>
+          </ol>
+          <p class="progress__msg" id="progressMsg"></p>
+          <div class="progress__bar"><span></span></div>
+        </div>
+        <p class="alert" id="alert" role="alert" hidden></p>
+
+        <div class="canvas" id="canvas">
+          <div class="empty" id="empty">
+            <div class="empty__art" aria-hidden="true"><span></span><span></span><span></span></div>
+            <h3>Your poster appears here</h3>
+            <p>Write a brief on the left, pick a format and style, then generate. Every poster is saved to the library below.</p>
+          </div>
+          <div class="results" id="results"></div>
+        </div>
+
+        <aside class="concept" id="concept" hidden>
+          <h3>Creative direction</h3>
+          <dl id="conceptBody"></dl>
+          <details><summary>Render prompt</summary><pre id="conceptPrompt"></pre></details>
+        </aside>
+      </section>
+    </main>
+
+    <section class="library">
+      <div class="library__head">
+        <h2>Library</h2>
+        <p id="libCount"></p>
+      </div>
+      <div class="grid" id="library"></div>
+    </section>
+  </div>
+
+  <!-- Poster viewer -->
+  <dialog class="viewer" id="viewer">
+    <div class="viewer__img"><img id="viewerImg" alt="" /></div>
+    <div class="viewer__side">
+      <button class="viewer__close" id="viewerClose" type="button" aria-label="Close">×</button>
+      <p class="eyebrow-sm" id="viewerMeta"></p>
+      <h3 id="viewerTitle"></h3>
+      <p class="viewer__brief" id="viewerBrief"></p>
+      <form id="refine" class="refine">
+        <label class="field"><span>Refine this poster</span>
+          <textarea name="instruction" rows="3" required placeholder="e.g. Make the headline bigger, change the date to 20 March, use a darker background"></textarea>
+        </label>
+        <button class="btn btn--ink btn--block" type="submit">Apply changes</button>
+      </form>
+      <div class="viewer__actions">
+        <a class="btn btn--accent" id="viewerDownload" href="#">Download</a>
+        <button class="btn btn--line" id="viewerReuse" type="button">Reuse brief</button>
+        <button class="btn btn--line danger" id="viewerDelete" type="button">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/admin/admin.js" type="module"></script>
+</body>
+</html>
